@@ -1111,9 +1111,6 @@ def create(
     if cloud_auth.enabled():
         with guard:
             cloud_auth.consume(db)
-    if cloud_auth.enabled():
-        with guard:
-            cloud_auth.consume(db)
     uid = secrets.token_hex(12)
     folder = ROOT / uid
     folder.mkdir()
@@ -1407,8 +1404,6 @@ def operate(uid: str, action: str, body: dict, request: Request):
         study_relay.check_public_invite(get(uid), status["public"])
     with guard:
         d = get(uid)
-        if cloud_auth.enabled() and action in {"chat", "promo", "media", "report", "discover", "capture"}:
-            cloud_auth.consume(db)
         if cloud_auth.enabled() and action in {"confirm", "chat", "discover", "retry", "recut", "promo", "media", "report", "capture"}:
             cloud_auth.consume(db)
         s = d["status"]
