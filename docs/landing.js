@@ -70,6 +70,7 @@ function bindLanding(){
 }
 
 const info = {
+  run: ["开始使用 First100", "公开网页用于预览宣传首页。完整工作台需要在本机启动 Python 服务并连接浏览器账号。", "查看源码与运行方式", "https://github.com/yushengw0702-prog/first100#在本机运行工作台"],
   products: ["产品", "First100 帮你分析产品、找到目标用户，并制定招募计划。你可以粘贴产品链接、上传资料，或直接描述产品。"],
   audience: ["用户", "以 FlowNote 为例，适合邀请经常开会的产品经理、客户销售顾问和远程团队负责人。", "FlowNote 示例", "https://github.com/yushengw0702-prog/first100#在本机运行工作台"],
   how: ["流程", "01　用户输入\n02　确认产品信息\n03　确认画像报告\n04　宣传素材\n05　用户招募\n06　体验与访谈\n07　研究报告\n08　知识库"],
@@ -89,6 +90,7 @@ const dialog = $("#pop");
 $(".c-head").addEventListener("click", event => {
   const button = event.target.closest("[data-info]");
   if (!button) return;
+  event.preventDefault();
   const [title, copy, label = "加入招募", href = "https://github.com/yushengw0702-prog/first100#在本机运行工作台"] = info[button.dataset.info];
   $("#infoTitle").textContent = title;
   $("#infoCopy").textContent = copy;
