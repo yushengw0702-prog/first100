@@ -106,6 +106,10 @@ async function api(path, body) {
           }
         : {};
   const r = await fetch(path, opts);
+  if (r.status === 401) {
+    location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.hash);
+    throw Error("请先登录");
+  }
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
     throw Error(
@@ -713,6 +717,10 @@ async function act(a, body = {}, next) {
   const id = task.id;
   const d = await api("/api/tasks/" + id + "/" + a, body);
   if (task?.id !== id) return;
+  if (d.relay_url) {
+    location.href = d.relay_url;
+    return;
+  }
   task = d;
   dirty = false;
   if (next != null) return setStage(next + 3);

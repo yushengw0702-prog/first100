@@ -29,6 +29,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import (
     adaptive,
+    cloud_auth,
     promo_capture,
     study_media,
     study_public,
@@ -67,6 +68,9 @@ model = create_chat_model(cfg).model_copy(
     update={"extra_body": {"thinking": {"type": "disabled"}}}
 )
 db = sqlite3.connect(ROOT / "tasks.db", check_same_thread=False)
+if cloud_auth.enabled():
+    cloud_auth.secret()
+    cloud_auth.setup(db)
 db.execute(
     "CREATE TABLE IF NOT EXISTS studies(id TEXT PRIMARY KEY, data TEXT, stamp INTEGER)"
 )
@@ -85,6 +89,9 @@ def get(uid):
     if not row:
         raise HTTPException(404, "找不到任务")
     d = json.loads(row[0])
+    owner = cloud_auth.current_user.get()
+    if cloud_auth.enabled() and owner and d.get("owner") != owner:
+        raise HTTPException(404, "找不到任务")
     d.setdefault("recruit_started", has_recruited(d))
     return d
 
@@ -294,6 +301,8 @@ def proven_term(uid, url, keywords):
         ).fetchall()
     for (raw,) in matches:
         task = json.loads(raw)
+        if cloud_auth.enabled() and task.get("owner") != get(uid).get("owner"):
+            continue
         batches = [task.get("capture") or {}, *task.get("capture_history", [])]
         automatic = {
             key
@@ -955,20 +964,34 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+    TrustedHostMiddleware,
+    allowed_hosts=["first100-agent-yushengw0702.onrender.com", "localhost", "127.0.0.1", "testserver"] if cloud_auth.enabled() else ["localhost", "127.0.0.1", "testserver"],
 )
 
 
 @app.middleware("http")
 async def local(request: Request, call_next):
+    marker = None
+    if cloud_auth.enabled():
+        user = cloud_auth.identity(request)
+        if not user and not cloud_auth.public_path(request.url.path):
+            return JSONResponse({"detail": "请先登录"}, 401)
+        marker = cloud_auth.current_user.set(user)
     origin = request.headers.get("origin")
     if (
         origin
         and origin != str(request.base_url).rstrip("/")
+        and origin != os.getenv("FIRST100_PUBLIC_ORIGIN", "").rstrip("/")
         and request.method != "GET"
     ):
+        if marker is not None:
+            cloud_auth.current_user.reset(marker)
         return JSONResponse({"detail": "请从本机工作台操作"}, 403)
-    r = await call_next(request)
+    try:
+        r = await call_next(request)
+    finally:
+        if marker is not None:
+            cloud_auth.current_user.reset(marker)
     r.headers["Referrer-Policy"] = "no-referrer"
     r.headers["X-Frame-Options"] = "SAMEORIGIN"
     r.headers["Cache-Control"] = "no-store"
@@ -980,6 +1003,36 @@ def access_status():
     return public_status()
 
 
+@app.post("/api/auth/{action}")
+def account(action: str, body: dict, request: Request):
+    if not cloud_auth.enabled() or action not in {"register", "login", "logout"}:
+        raise HTTPException(404)
+    if action == "logout":
+        response = JSONResponse({"ok": True})
+        response.delete_cookie(cloud_auth.COOKIE, path="/")
+        return response
+    with guard:
+        user = cloud_auth.authenticate(
+            db, body.get("email", ""), body.get("password", ""),
+            register=action == "register",
+        )
+    response = JSONResponse({"ok": True})
+    response.set_cookie(
+        cloud_auth.COOKIE, cloud_auth.token(user),
+        max_age=cloud_auth.LIFETIME, httponly=True, secure=True,
+        samesite="lax", path="/",
+    )
+    return response
+
+
+@app.get("/api/auth/me")
+def account_status(request: Request):
+    if not cloud_auth.enabled():
+        raise HTTPException(404)
+    user = cloud_auth.identity(request)
+    return {"authenticated": bool(user)}
+
+
 @app.get("/api/tasks")
 def listing():
     with guard:
@@ -987,6 +1040,8 @@ def listing():
     tasks = []
     for (row,) in rows:
         d = json.loads(row)
+        if cloud_auth.enabled() and d.get("owner") != cloud_auth.current_user.get():
+            continue
         tasks.append(
             {
                 k: d.get(k)
@@ -1095,6 +1150,7 @@ def create(
     message = text + "\n" + "\n".join(f.filename for f in files)
     d = dict(
         id=uid,
+        owner=cloud_auth.current_user.get() if cloud_auth.enabled() else None,
         token=secrets.token_urlsafe(21),
         log=[],
         jobs=[],
@@ -1335,6 +1391,7 @@ def relay(request: Request, body: dict):
 
 @app.post("/api/tasks/{uid}/{action}")
 def operate(uid: str, action: str, body: dict, request: Request):
+    relay_ticket = None
     if action == "start-outreach":
         study_relay.check_local(request)
         # The public join API reads this same database. Don't hold the lock here.
@@ -1405,11 +1462,11 @@ def operate(uid: str, action: str, body: dict, request: Request):
                     d["plan"]
                 ):
                     raise HTTPException(409, "产品信息已更新，请先重新生成素材")
-                study_relay.start_search(d, body, begin_browser, add)
+                relay_ticket = study_relay.start_search(d, body, begin_browser, add)
             else:
                 if status != public_status():
                     raise HTTPException(409, "体验地址已更新，请重新核对邀请。")
-                study_relay.start_outreach(d, body, status["public"], add)
+                relay_ticket = study_relay.start_outreach(d, body, status["public"], add)
             save(d)
         elif action == "eligibility" and s == "active":
             row = next((r for r in d["leads"] if r["key"] == body.get("key")), None)
@@ -1567,7 +1624,9 @@ def operate(uid: str, action: str, body: dict, request: Request):
                 save(d)
         else:
             raise HTTPException(409, "当前阶段无法执行该操作")
-        return d | public_status()
+        return d | public_status() | (
+            {"relay_url": "/relay.html#" + relay_ticket} if relay_ticket else {}
+        )
 
 
 @app.get("/files/{uid}/promos/{batch}/{name}")
@@ -1601,7 +1660,11 @@ def by_token(token):
         ).fetchone()
         if not row:
             raise HTTPException(404, "体验链接无效")
-        d = get(row[0])
+        marker = cloud_auth.current_user.set(None)
+        try:
+            d = get(row[0])
+        finally:
+            cloud_auth.current_user.reset(marker)
     if d["status"] != "active":
         raise HTTPException(409, "本次体验尚未开放、已暂停或已结束。")
     return d

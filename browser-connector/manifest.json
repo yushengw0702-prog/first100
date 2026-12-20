@@ -16,7 +16,8 @@
   "content_scripts": [
     {
       "matches": [
-        "http://127.0.0.1/relay.html"
+        "http://127.0.0.1/relay.html",
+        "https://first100-agent-yushengw0702.onrender.com/relay.html"
       ],
       "run_at": "document_end",
       "js": [

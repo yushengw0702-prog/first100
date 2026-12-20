@@ -1,6 +1,7 @@
 """Single-use local browser handoff. No browser credentials leave Tabbit."""
 
 import re
+import os
 import secrets
 import subprocess
 import time
@@ -11,7 +12,7 @@ from fastapi import HTTPException
 
 from . import adaptive
 
-BASE = "http://127.0.0.1:8788"
+BASE = os.getenv("FIRST100_PUBLIC_ORIGIN", "http://127.0.0.1:8788").rstrip("/")
 pending = {}
 sessions = {}
 PROFILE = re.compile(
@@ -35,6 +36,8 @@ def launch(uid, kind, rid):
             if store[key]["expires"] < now:
                 del store[key]
     pending[ticket] = {"uid": uid, "kind": kind, "rid": rid, "expires": now + 45}
+    if os.getenv("FIRST100_CLOUD") == "1":
+        return ticket
     try:
         subprocess.run(
             [
@@ -51,6 +54,7 @@ def launch(uid, kind, rid):
     except (OSError, subprocess.SubprocessError):
         pending.pop(ticket, None)
         raise HTTPException(503, "无法启动页问，请检查本机是否已安装页问。")
+    return None
 
 
 def start_search(d, body, begin, add):
@@ -80,7 +84,7 @@ def start_search(d, body, begin, add):
     begin(d, {"id": rid, "words": words, "adaptive": True})
     d["recruit_started"] = True
     d["browser"].update(relay=True, note="正在后台连接页问")
-    launch(d["id"], "browser", rid)
+    return launch(d["id"], "browser", rid)
 
 
 def invite_text(d, public):
@@ -165,7 +169,7 @@ def start_outreach(d, body, public, add):
         "sent": 0,
     }
     add(d, f"开始建联，向已选的 {len(keys)} 位候选发送一对一邀请。", "user")
-    launch(d["id"], "outreach", rid)
+    return launch(d["id"], "outreach", rid)
 
 
 def resolve(body, get, save, add):

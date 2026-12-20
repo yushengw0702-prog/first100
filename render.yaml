@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: first100-agent-yushengw0702
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/public-status
+    envVars:
+      - key: FIRST100_CLOUD
+        value: "1"
+      - key: FIRST100_PUBLIC_ORIGIN
+        value: https://first100-agent-yushengw0702.onrender.com
+      - key: STUDY_PUBLIC_URL
+        value: https://first100-agent-yushengw0702.onrender.com
+      - key: FIRST100_SESSION_SECRET
+        generateValue: true
+      - key: DEEPSEEK_API_KEY
+        sync: false

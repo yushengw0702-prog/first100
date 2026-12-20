@@ -1,6 +1,6 @@
 // Only the single-use URL opened by the local server can start a job.
 if (
-  location.origin === "http://127.0.0.1:8788" &&
+  ["http://127.0.0.1:8788", "https://first100-agent-yushengw0702.onrender.com"].includes(location.origin) &&
   top === window &&
   location.pathname === "/relay.html" &&
   /^#[\w-]{43}$/.test(location.hash)

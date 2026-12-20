@@ -740,7 +740,7 @@ function contactChannel(port) {
 chrome.runtime.onConnect.addListener((port) => {
   if (
     port.name !== "first100" ||
-    port.sender?.url?.split("#")[0] !== "http://127.0.0.1:8788/relay.html" ||
+    !["http://127.0.0.1:8788/relay.html", "https://first100-agent-yushengw0702.onrender.com/relay.html"].includes(port.sender?.url?.split("#")[0]) ||
     port.sender.frameId !== 0
   )
     return;
@@ -757,7 +757,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (msg.finish) {
       const id = port.sender.tab.id;
       const tab = await chrome.tabs.get(id).catch(() => null);
-      if (tab?.url === "http://127.0.0.1:8788/relay.html")
+      if (["http://127.0.0.1:8788/relay.html", "https://first100-agent-yushengw0702.onrender.com/relay.html"].includes(tab?.url))
         await chrome.tabs.remove(id);
       else port.disconnect();
       return;

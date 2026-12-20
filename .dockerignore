@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+runs
+__pycache__
+.pytest_cache
+remotion/node_modules
+remotion/out
