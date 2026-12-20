@@ -466,7 +466,9 @@ function createRecruitment() {
       const check = (value, label, selected) =>
         `<label class="r-pref">${label}<input type="checkbox" name="${value}" ${selected ? "checked" : ""}></label>`;
       const choices = integrations
-        ? `<p>选择报告中的推荐渠道。仅用于展示，不会连接账号。</p>${channels.map((c) => check(c, c, prefs.channels.includes(c))).join("")}`
+        ? `<p>选择报告中的推荐渠道。要用自己的账号检索小红书和抖音，请先在浏览器安装 First100 连接器并登录对应平台。</p>
+           <p><a href="/browser-connector.zip" download>下载浏览器连接器</a> · 解压后在 Chrome 扩展管理页启用开发者模式，选择「加载已解压的扩展程序」。安装一次后，工作台会在你点击开始招募或开始建联时打开任务页。</p>
+           ${channels.map((c) => check(c, c, prefs.channels.includes(c))).join("")}`
         : check("expanded", "桌面端默认展开侧栏", prefs.expanded) +
           check("enter", "按 Enter 发送消息", prefs.enter);
       const pop = dialog(

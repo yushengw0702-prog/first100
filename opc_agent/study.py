@@ -1108,6 +1108,9 @@ def create(
 ):
     if (not text.strip() and not files) or len(files) > 5 or len(text) > 12000:
         raise HTTPException(422, "请提供产品信息，最多上传 5 个文件")
+    if cloud_auth.enabled():
+        with guard:
+            cloud_auth.consume(db)
     uid = secrets.token_hex(12)
     folder = ROOT / uid
     folder.mkdir()
@@ -1401,6 +1404,8 @@ def operate(uid: str, action: str, body: dict, request: Request):
         study_relay.check_public_invite(get(uid), status["public"])
     with guard:
         d = get(uid)
+        if cloud_auth.enabled() and action in {"confirm", "chat", "discover", "retry", "recut", "promo", "media", "report", "capture"}:
+            cloud_auth.consume(db)
         s = d["status"]
         text = str(body.get("text", "")).strip()[:6000]
         run = d.get("browser", {})
