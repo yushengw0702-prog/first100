@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // Keep existing workbench deep links on this document.
+      if (!location.hash) location.replace("/landing/" + location.search);
+    </script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>First100 · 产品验证工作台</title>
+    <link rel="stylesheet" href="/globe.css" />
+    <link id="intakeStyle" rel="stylesheet" href="/recruit.css?v=fonts1" media="not all" />
+    <link rel="stylesheet" href="/style.css?v=fonts1" />
+    <script defer src="/art.js"></script>
+    <script defer src="/capture.js?v=kit2"></script>
+    <link rel="stylesheet" href="/report.css?v=fonts1" />
+    <script defer src="/report-example.js"></script>
+    <link rel="stylesheet" href="/replay.css?v=20261220-2" />
+    <script defer src="/replay.js?v=20261220-2"></script>
+    <script defer src="/report.js?v=20261220-2"></script>
+    <script defer src="/recruit.js?v=kit2"></script>
+    <link rel="stylesheet" href="/workbench.css?v=kit2" />
+    <script defer src="/workbench.js?v=kit2"></script>
+    <script defer src="/app.js?v=kit2"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <dialog id="pop" aria-labelledby="popname"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

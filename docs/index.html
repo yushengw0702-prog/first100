@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#181818">
+  <meta name="referrer" content="no-referrer">
+  <title>First100 · 为你的产品找到前 100 位用户</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23181818'/%3E%3Cpath d='M8 6H24M8 10V26M12 14H20' stroke='white' stroke-width='3.3' stroke-linecap='round' stroke-dasharray='0.01 3.99'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23ffc700'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="landing.css">
+  <script defer src="landing.js"></script>
+</head>
+<body class="isCommunity">
+  <div id="app">
+    <header class="c-head">
+      <a class="c-notice" href="https://github.com/yushengw0702-prog/first100#在本机运行工作台">
+        <span><span lang="en">FIRST100</span> 加入招募</span><span data-icon="next"></span>
+      </a>
+      <div class="c-bar">
+        <a class="c-brand" href="./index.html" aria-label="First100 首页">First100</a>
+        <div class="c-actions">
+          <nav aria-label="主导航">
+            <button data-info="products">产品</button>
+            <button data-info="audience">用户</button>
+            <button data-info="how">流程</button>
+            <a href="https://github.com/yushengw0702-prog/first100#在本机运行工作台">示例</a>
+            <button data-info="faq">FAQ</button>
+            <button data-info="community" lang="en">Community</button>
+          </nav>
+          <a class="c-tool" href="https://github.com/yushengw0702-prog/first100#在本机运行工作台" title="我的任务" aria-label="我的任务"><span data-icon="work"></span></a>
+          <button class="c-tool" data-info="profile" aria-label="本机用户" title="本机用户"><span data-icon="person"></span></button>
+          <button class="c-tool c-toggle" id="cToggle" aria-label="展开导航" aria-expanded="false" aria-controls="cMobile"><span data-icon="more"></span></button>
+        </div>
+      </div>
+      <nav class="c-mobile" id="cMobile" hidden aria-label="移动端导航">
+        <a href="https://github.com/yushengw0702-prog/first100#在本机运行工作台">加入招募</a>
+      </nav>
+    </header>
+    <main class="c-home">
+      <section id="intro" class="c-cover" aria-label="First100 开发者招募平台">
+        <iframe class="c-stack" aria-hidden="true" tabindex="-1" title="产品展示" sandbox="allow-scripts"></iframe>
+        <div class="c-coverText">
+          <div class="c-headline">
+            <p class="c-matrix" lang="en">First100 Community</p>
+            <h1 lang="en">Find the first 100 people to try your product.</h1>
+          </div>
+          <p class="c-motto">100个热爱者&gt;1万个试用者</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="pop" aria-labelledby="infoTitle">
+    <form method="dialog"><button aria-label="关闭"><span data-icon="close"></span></button></form>
+    <h2 id="infoTitle"></h2>
+    <p id="infoCopy"></p>
+    <a id="infoAction" href="https://github.com/yushengw0702-prog/first100#在本机运行工作台">加入招募</a>
+  </dialog>
+</body>
+</html>

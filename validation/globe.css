@@ -1,0 +1,57 @@
+.r-globe {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+.r-globe:before {
+  position: absolute;
+  content: "";
+  background: radial-gradient(ellipse, #0002, transparent 68%);
+  bottom: 0;
+  left: 22%;
+  width: 56%;
+  height: 7%;
+}
+.r-globe canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+}
+.r-satellite {
+  position: absolute;
+  padding: 1.35%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px #1112;
+  transform: translate(-50%, -50%);
+}
+.r-satellite .r-face {
+  width: 100%;
+}
+.r-satellite:after {
+  position: absolute;
+  content: "";
+  width: 16%;
+  height: 16%;
+  bottom: 2%;
+  right: 4%;
+  background: #ffc700;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.r-sat0 {
+  left: 24%;
+  top: 33%;
+  width: 12.3%;
+}
+.r-sat1 {
+  left: 78%;
+  top: 28%;
+  width: 10.5%;
+}
+.r-sat2 {
+  left: 61%;
+  top: 78%;
+  width: 11.2%;
+}

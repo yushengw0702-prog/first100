@@ -1,0 +1,66 @@
+{
+  "rule_version": "2026-12-19.3",
+  "time": {
+    "max_age_days": 90,
+    "future_dates": "discard"
+  },
+  "intent": {
+    "main_min_score": 55,
+    "purchase_min_score": 70,
+    "purchase_backup_min_score": 55
+  },
+  "scoring": {
+    "real_start": 70,
+    "real_min": 30,
+    "penalties": {
+      "promo": 40,
+      "duplicate_text": 30,
+      "same_user_spam": 25,
+      "shill": 20,
+      "machine_nickname": 15
+    },
+    "bonuses": {
+      "personal_detail": 10,
+      "context_continuation": 5,
+      "natural_speech": 5
+    }
+  },
+  "real_signals": {
+    "duplicate_similarity": 0.85,
+    "same_user_similarity": 0.85,
+    "duplicate_min_chars": 8,
+    "same_user_spam_min_comments": 2,
+    "max_shingle_df": 200,
+    "max_near_candidates": 2000,
+    "promo_patterns": [
+      "加(我|个|一下|下)?\\s*(微信|vx|wx|v信|薇信|威信)",
+      "(微信|vx|wx|v信|薇信|威信)\\s*(号|联系|搜|加)",
+      "私信我|私我|私聊我|滴滴我",
+      "主页有|看主页|主页看|主页见|主页联系|头像.*(有|看)",
+      "扫码|二维码|扫一扫",
+      "点击?链接|链接在|链接发|看链接",
+      "公众号|QQ群|qq群|加群|QQ号|扣扣|q群",
+      "免费领|领资料|资料在|评论区扣|扣1|扣 1",
+      "telegram|whatsapp|line id|wechat"
+    ],
+    "default_nickname_patterns": [
+      "^(用户|user|guest|游客|匿名用户|匿名|账号已注销|已注销|deleted[_ ]?user|momo|momo酱)([_\\-\\s]?\\d+)?$",
+      "^(测试|test|admin|管理员)$",
+      "^(.)\\1{4,}$"
+    ],
+    "pure_digits_regex": "^\\d{4,}$",
+    "random_alnum_regex": "^(?=.*[A-Za-z])(?=.*\\d)[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ0-9]{10,}$"
+  },
+  "profile": {
+    "age_groups": [
+      "18岁以下",
+      "18-24岁",
+      "25-34岁",
+      "35-44岁",
+      "45-54岁",
+      "55岁及以上",
+      "未知"
+    ],
+    "min_valid_users_for_conclusion": 30
+  }
+}

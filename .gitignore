@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+runs/
+*.db
+*.sqlite*
+remotion/node_modules/
+remotion/out/
+remotion/.remotion/
+tmp-wheels/
+pytest-of-*/
+pip-*/
+.DS_Store

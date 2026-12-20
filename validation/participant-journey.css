@@ -1,0 +1,605 @@
+/* A quiet three-stop route using the participant page's existing visual language. */
+.journey-route {
+  margin-top: 29px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0 17px;
+}
+.journey-route-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.journey-route-title small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.journey-route ol {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+}
+.journey-route ol::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  right: 13px;
+  height: 1px;
+  background: #cecece;
+}
+.journey-route li {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  position: relative;
+  font-size: 13px;
+}
+.journey-route li b {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cfcfcf;
+  background: var(--paper);
+  border-radius: 50%;
+  font: 10px var(--mono);
+}
+.journey-route li:first-child b {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.journey-route li strong {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.journey-route li span {
+  font-size: 12px;
+  color: #666;
+}
+.intro-facts {
+  margin-top: 22px;
+}
+.toy-progress {
+  position: absolute;
+  left: 25px;
+  bottom: 21px;
+  border: 1px solid #d8d8d8;
+  background: #fffd;
+  backdrop-filter: blur(10px);
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #454545;
+}
+.toy-progress.complete {
+  border-color: #d6a800;
+  background: #fff4b9;
+  color: #191919;
+}
+.step b {
+  width: 27px;
+  height: 27px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  margin-right: 3px;
+  vertical-align: middle;
+  transition: background-color .25s, color .25s, border-color .25s;
+}
+.step.active b {
+  background: var(--gold);
+  color: #111;
+}
+body[data-stage="interview"] .step[data-step="experience"] b,
+body[data-stage="thanks"] .step[data-step="experience"] b,
+body[data-stage="thanks"] .step[data-step="interview"] b,
+body.journey-complete .step b {
+  background: #151515;
+  border-color: #151515;
+  color: #fff;
+  font-size: 0;
+}
+body[data-stage="interview"] .step[data-step="experience"] b::after,
+body[data-stage="thanks"] .step[data-step="experience"] b::after,
+body[data-stage="thanks"] .step[data-step="interview"] b::after,
+body.journey-complete .step b::after {
+  content: "✓";
+  font: 15px/1 var(--type);
+}
+body.journey-complete .step.active:after {
+  background: #151515;
+}
+.stage-milestone {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  margin: 3px 0 16px;
+  background: #fff7d9;
+  border: 1px solid #f0d46b;
+  border-radius: 7px;
+  text-align: left;
+}
+.stage-milestone > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #111;
+  background: var(--gold);
+  font-size: 17px;
+}
+.stage-milestone > div {
+  display: grid;
+  gap: 1px;
+}
+.stage-milestone strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.stage-milestone small {
+  font-size: 12px;
+}
+body.journey-complete .thanks-flower {
+  animation: journey-finish .65s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes journey-finish {
+  0% { transform: scale(.84); box-shadow: 0 0 0 0 #ffc7005c; }
+  65% { transform: scale(1.07); box-shadow: 0 0 0 14px #ffc70000; }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 #ffc70000; }
+}
+@media (max-width: 760px) {
+  .intro-visual {
+    height: clamp(205px, 25svh, 250px);
+  }
+  .intro-visual .scene {
+    width: min(98vw, 32svh);
+  }
+  .journey-route {
+    margin-top: 18px;
+    padding: 10px 0 12px;
+  }
+  .journey-route ol {
+    margin-top: 10px;
+  }
+  .journey-route li strong {
+    margin-top: 2px;
+  }
+  .intro-facts {
+    margin-top: 17px;
+  }
+  .toy-progress {
+    left: 10px;
+    bottom: 9px;
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .step b {
+    width: 23px;
+    height: 23px;
+  }
+}
+@media (max-width: 365px) {
+  .journey-route li span {
+    font-size: 11px;
+  }
+  .step b {
+    margin-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step b,
+  body.journey-complete .thanks-flower {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Participant-only visual identity. Product websites inside the iframe keep their own styles. */
+:root {
+  --night: #0b0d0c;
+  --night-panel: #151816;
+  --night-raised: #202420;
+  --night-border: #343b34;
+  --night-muted: #aeb6ad;
+  --night-white: #f8f8f1;
+  --paper: var(--night-panel);
+  --stage: var(--night);
+  --line: var(--night-border);
+  color-scheme: dark;
+}
+body {
+  background: var(--night);
+  color: var(--night-white);
+}
+small,
+.session-name,
+.intro-tag,
+.intro-facts span,
+.journey-route li span,
+.journey-route-title small,
+.intro-foot,
+#introNote,
+#description,
+.site-credit {
+  color: var(--night-muted);
+}
+button:hover:not(:disabled) {
+  background-color: #2c322c;
+}
+:focus-visible {
+  outline-color: var(--gold);
+}
+::selection {
+  background: var(--gold);
+  color: #111;
+}
+
+/* The navigation stays dark during all three stages. */
+#rail,
+.session-bar {
+  background: #101310;
+  border-color: var(--night-border);
+}
+#rail > div:first-child,
+#rail .visitor,
+.session-name {
+  border-color: var(--night-border);
+}
+#rail button,
+.session-brand,
+#helpButton {
+  color: var(--night-white);
+}
+#rail button.selected,
+#rail button.selected:hover {
+  background: var(--gold);
+  color: #101010;
+}
+#rail .visitor i {
+  background: var(--night-raised);
+  border-color: var(--night-border);
+}
+.step {
+  color: #a8afa7;
+}
+.step.active,
+.step:hover:not(:disabled) {
+  color: var(--night-white);
+}
+.step.active b {
+  color: #111;
+}
+body[data-stage="interview"] .step[data-step="experience"] b,
+body[data-stage="thanks"] .step[data-step="experience"] b,
+body[data-stage="thanks"] .step[data-step="interview"] b,
+body.journey-complete .step b {
+  background: #343b34;
+  border-color: #677166;
+  color: var(--gold);
+}
+body.journey-complete .step.active:after {
+  background: var(--gold);
+}
+.rec-state small,
+.rec-state #recLabel {
+  color: #d8ddd4;
+}
+.header-next,
+.main-cta,
+.modal-primary,
+.email-row button,
+.interview-bottom button,
+.frame-fallback a {
+  background: var(--gold);
+  color: #111;
+  font-weight: 650;
+}
+.header-next:hover:not(:disabled),
+.main-cta:hover:not(:disabled),
+.modal-primary:hover:not(:disabled),
+.email-row button:hover:not(:disabled),
+.interview-bottom button:hover:not(:disabled),
+.frame-fallback a:hover {
+  background: #ffdc4c;
+}
+.header-next i,
+#enterTest i {
+  color: #111;
+}
+#enterTest i {
+  background: #111;
+  color: var(--gold);
+}
+
+/* Welcome cover: dark editorial field around the existing interactive toy. */
+.intro-copy {
+  background: #111411;
+  border-color: var(--night-border);
+}
+.intro-visual,
+.thanks-overlay {
+  background:
+    radial-gradient(ellipse at 55% 51%, #2a2a1a 0, #151711 42%, transparent 70%),
+    radial-gradient(#68706299 1.1px, transparent 1.6px) center/115px 115px,
+    var(--night);
+}
+.intro-visual .scene:before {
+  background: radial-gradient(ellipse, #0009, transparent 68%);
+}
+.orbits g:first-child {
+  stroke: #838b80;
+}
+.orbits circle {
+  fill: #f0eee5;
+}
+.journey-route {
+  border-color: var(--night-border);
+}
+.journey-route ol::before {
+  background: #5f675c;
+}
+.journey-route li b {
+  background: var(--night-panel);
+  border-color: #656d63;
+  color: var(--night-white);
+}
+.journey-route li:first-child b {
+  color: #111;
+}
+.intro-facts > div:nth-child(2) {
+  border-color: var(--night-border);
+}
+.toy-progress {
+  background: #111b;
+  border-color: #697168;
+  color: var(--night-white);
+}
+.toy-progress.complete {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111;
+}
+.bubble i {
+  background: #ecece5;
+  color: #111;
+}
+.bubble span {
+  background: #1a1e1a;
+  color: var(--night-white);
+  border-color: #434b40;
+  box-shadow: 0 6px 20px #0006;
+}
+.bubble i:after {
+  border-color: var(--night);
+}
+
+/* The test website keeps its native colors. Our task card and fallbacks do not. */
+.session-screen {
+  background: var(--night);
+}
+#dock,
+.frame-fallback,
+#loadingSite,
+.reopen-interview {
+  background: var(--night-panel);
+  color: var(--night-white);
+  border-color: var(--night-border);
+}
+#dock p,
+.frame-fallback p {
+  color: var(--night-muted);
+}
+.frame-fallback {
+  background: #131713;
+}
+
+/* Conversation window, including the camera's reduced window. */
+.interview-panel,
+.camera-compact .interview-panel {
+  background: var(--night-panel);
+  color: var(--night-white);
+  border-color: #485047;
+  box-shadow: 0 16px 48px #0009;
+}
+.interview-top,
+.camera-compact .interview-top {
+  background: #1b201b;
+  border-color: var(--night-border);
+}
+.interview-top span,
+#turn,
+.voice-stage > span,
+.voice-hint,
+.voice-question small,
+.voice-answer span {
+  color: var(--night-muted);
+}
+#cameraToggle,
+#minimizeInterview {
+  border-color: #586156;
+  color: var(--night-white);
+}
+#cameraToggle:hover:not(:disabled),
+#minimizeInterview:hover:not(:disabled) {
+  background: #313a31;
+}
+#cameraNote,
+.camera-compact #cameraNote {
+  background: #3a3215;
+  color: #ffdc56;
+}
+.voice-stage {
+  background: radial-gradient(circle at 50% 45%, #383b22, #171b17 68%);
+}
+.voice-stage strong {
+  color: var(--night-white);
+}
+.voice-question {
+  background: #242a23;
+  border-color: #495248;
+}
+.voice-question p:empty:after {
+  color: var(--night-muted);
+}
+.voice-controls button {
+  border-color: #586156;
+}
+.voice-controls .mic-button.active {
+  background: #2d352d;
+  color: var(--night-white);
+}
+.voice-controls .mic-button.active:hover {
+  background: #3b463a;
+}
+.interview-compose > div,
+.interview-compose textarea {
+  background: #252b25;
+  color: var(--night-white);
+}
+.interview-compose > div {
+  border-color: #596157;
+}
+.interview-compose > div:focus-within {
+  border-color: var(--gold);
+}
+.interview-compose textarea::placeholder {
+  color: #aeb6ad;
+}
+.interview-bottom {
+  border-color: var(--night-border);
+}
+.camera-compact .voice-question,
+.camera-compact .voice-answer,
+.camera-compact .voice-controls,
+.camera-compact .voice-hint,
+.camera-compact .interview-compose,
+.camera-compact .interview-bottom {
+  background: var(--night-panel);
+}
+.camera-compact .voice-stage {
+  background: linear-gradient(180deg, #0008, transparent 38%, #000c 100%);
+}
+.camera-compact .voice-stage > span {
+  color: #f2f2ec;
+}
+.with-camera .interview-panel {
+  background: linear-gradient(180deg, #000c, #0002 26%, transparent 40%, #0006 72%, #000e);
+  border: 0;
+  box-shadow: none;
+}
+.with-camera .interview-top {
+  background: transparent;
+}
+.with-camera .voice-stage {
+  background: radial-gradient(ellipse at 28% 50%, #0008 0%, transparent 72%);
+}
+.with-camera .voice-question,
+.with-camera .voice-answer {
+  background: transparent;
+}
+.with-camera .interview-compose textarea {
+  background: transparent;
+}
+.with-camera .interview-bottom button {
+  background: var(--gold);
+  color: #111;
+}
+.with-camera .interview-bottom button:hover:not(:disabled) {
+  background: #ffdc4c;
+}
+
+/* Consent, stage transition, help, and completion all share the dark treatment. */
+dialog,
+.thanks-card {
+  background: #171b17;
+  color: var(--night-white);
+  border-color: #495248;
+  box-shadow: 0 24px 70px #000b;
+}
+dialog::backdrop {
+  background: #000b;
+}
+dialog p,
+.thanks-card p,
+.modal-kicker,
+.thanks-kicker {
+  color: #c0c9be;
+}
+.consent-points,
+#historyList section,
+#review {
+  background: #222822;
+  border-color: #485047;
+}
+.consent-points p,
+#helpModal .assignment,
+#historyList p {
+  color: var(--night-white);
+}
+#historyList section:nth-child(even) {
+  background: #2a2c1e;
+}
+.stage-milestone {
+  background: #312d19;
+  border-color: #a17d0b;
+}
+.stage-milestone small {
+  color: #e2d5a0;
+}
+.secondary-btn,
+#choices button {
+  border-color: #636b61;
+  color: var(--night-white);
+}
+#choices button[aria-pressed="true"] {
+  color: #111;
+}
+input[type="checkbox"] {
+  accent-color: var(--gold);
+}
+#review textarea,
+.email-row input {
+  background: #252b25;
+  border-color: #596157;
+  color: var(--night-white);
+}
+#review textarea:focus,
+.email-row input:focus {
+  outline-color: var(--gold);
+}
+.email-message {
+  color: #ffce7c;
+}
+.thanks-flower {
+  box-shadow: 0 0 0 10px #ffc70016, 0 0 45px #ffc70035;
+}
+body.journey-complete .thanks-flower {
+  box-shadow: 0 0 0 10px #ffc70016, 0 0 45px #ffc70035;
+}
+
+@media (max-width: 760px) {
+  #rail.expanded {
+    border-color: var(--night-border);
+    box-shadow: 8px 0 24px #0009;
+  }
+  .intro-copy {
+    border-color: var(--night-border);
+  }
+  .intro-visual,
+  .thanks-overlay {
+    background-size: auto, 65px 65px, auto;
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "从产品网址到三条宣传片"
+  short_description: "只需产品网址，优先操作网页并录屏，制作三条各 15 秒的竖版宣传片。"
+  default_prompt: "用 $url-to-launch-kit 操作我提供的产品网址，录屏并剪成三条各 15 秒的宣传片，附字幕、封面和可编辑工程。"

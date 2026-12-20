@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>体验研究 · First100</title>
+    <link rel="stylesheet" href="participant.css?v=fonts1" />
+    <link rel="stylesheet" href="participant-voice.css" />
+
+    <link rel="stylesheet" href="participant-study.css" />
+    <link rel="stylesheet" href="participant-realtime.css" />
+    <link rel="stylesheet" href="participant-journey.css" />
+    <script src="art.js"></script>
+    <script type="module" src="participant.js"></script>
+  </head>
+  <body data-stage="intro">
+    <aside id="rail">
+      <div>
+        <button id="toggleRail" aria-label="展开侧栏" aria-expanded="false">
+          <i data-icon="panel"></i><span>收起侧栏</span>
+        </button>
+      </div>
+      <nav aria-label="受访者工具">
+        <button
+          id="railMain"
+          class="selected"
+          title="开始体验"
+          aria-label="开始体验"
+          disabled
+        >
+          <i data-icon="add"></i><span>开始体验</span>
+        </button>
+        <button data-dialog="helpModal" title="体验任务" aria-label="体验任务">
+          <i data-icon="form"></i><span>体验任务</span>
+        </button>
+        <button data-dialog="history" title="对话记录" aria-label="对话记录">
+          <i data-icon="conversation"></i><span>对话记录</span>
+        </button>
+        <button data-dialog="settings" title="访谈设置" aria-label="访谈设置">
+          <i data-icon="gear"></i><span>访谈设置</span>
+        </button>
+      </nav>
+      <nav class="lower" aria-label="测试信息">
+        <button
+          data-dialog="privacyInfo"
+          title="录制说明"
+          aria-label="录制说明"
+        >
+          <i data-icon="focus"></i><span>录制说明</span>
+        </button>
+        <button data-dialog="guide" title="测试导览" aria-label="测试导览">
+          <i data-icon="stars"></i><span>测试导览</span>
+        </button>
+      </nav>
+      <div class="visitor">
+        <button
+          data-dialog="visitorInfo"
+          title="受访者信息"
+          aria-label="受访者信息"
+        >
+          <i data-icon="person"></i><span>受访者</span>
+        </button>
+      </div>
+    </aside>
+    <header class="session-bar">
+      <div class="session-brand">
+        <i data-icon="wave"></i><span id="brand">体验研究</span
+        ><span class="product session-name"></span>
+      </div>
+      <nav class="steps" aria-label="测试阶段">
+        <button
+          class="step active"
+          data-step="experience"
+          aria-current="step"
+          disabled
+        >
+          <b>01</b>体验阶段
+        </button>
+        <button class="step" data-step="interview" disabled>
+          <b>02</b>访谈阶段
+        </button>
+        <button class="step" data-step="thanks" disabled><b>03</b>完成</button>
+      </nav>
+      <div class="bar-right">
+        <button id="toInterview" class="header-next hidden">
+          体验好了，开始访谈 <i data-icon="next"></i>
+        </button>
+        <button
+          type="button"
+          id="recordState"
+          class="rec-state ended hidden"
+          disabled
+        >
+          <span class="rec-dot"></span><span id="recLabel">体验中</span
+          ><small id="timer">00:00</small>
+        </button>
+        <button id="helpButton" title="测试说明" aria-label="测试说明">
+          <i data-icon="conversation"></i><span>测试说明</span>
+        </button>
+      </div>
+    </header>
+    <div id="intro" class="intro-screen screen">
+      <main class="intro-main">
+        <section class="intro-copy">
+          <div class="invitation">
+            <i data-icon="wave" class="signal"></i>
+            <div class="intro-tag">一次轻松的产品体验测试</div>
+            <h1>玩一玩，<br />告诉我们你的真实感受。</h1>
+            <p id="description" role="status">正在读取体验邀请…</p>
+            <div class="journey-route" aria-label="本次体验路线">
+              <div class="journey-route-title"><span>这趟体验有三站</span><small>按自己的节奏走</small></div>
+              <ol>
+                <li><b>01</b><strong>玩一玩</strong><span>自由探索</span></li>
+                <li><b>02</b><strong>聊一聊</strong><span>说出发现</span></li>
+                <li><b>03</b><strong>收个尾</strong><span>核对并提交</span></li>
+              </ol>
+            </div>
+            <div class="intro-facts">
+              <div>
+                <strong><i data-icon="clock"></i>约 10–15 分钟</strong
+                ><span>可按自己的节奏体验</span>
+              </div>
+              <div>
+                <strong><i data-icon="steps"></i>3 个阶段</strong
+                ><span>体验 → 访谈 → 感谢</span>
+              </div>
+              <div id="reward" class="hidden">
+                <strong></strong><span>联系邀请方领取</span>
+              </div>
+            </div>
+          </div>
+          <div class="entry">
+            <small id="introNote"
+              >进入后会先看到录制说明，再决定是否继续。</small
+            >
+            <button id="enterTest" class="main-cta" disabled>
+              进入测试 <i data-icon="next"></i>
+            </button>
+            <footer class="intro-foot">
+              <span>First100</span><span class="preview-label">受访者端</span>
+            </footer>
+          </div>
+        </section>
+        <div class="intro-visual">
+          <div class="scene">
+            <svg class="orbits" viewBox="0 0 850 680" aria-hidden="true">
+              <g transform="rotate(23 425 340)" stroke="#888">
+                <ellipse cx="425" cy="340" rx="383" ry="118" />
+                <circle cx="94" cy="281" r="4.2" />
+                <circle cx="697" cy="423" r="4.2" />
+              </g>
+              <g class="gold" transform="rotate(-21 425 340)" stroke="#e7ad00">
+                <ellipse cx="425" cy="340" rx="413" ry="113" />
+                <circle cx="48" cy="386" r="6" />
+                <circle cx="785" cy="284.6" r="6" />
+              </g>
+            </svg>
+            <div class="keyboard-toy" role="group" aria-label="试按小键盘">
+              <span role="button" tabindex="0" aria-label="花朵"></span>
+              <span role="button" tabindex="0" aria-label="星星"></span>
+              <span role="button" tabindex="0" aria-label="云朵"></span>
+              <span role="button" tabindex="0" aria-label="爱心"></span>
+            </div>
+            <div class="bubble bubble-one">
+              <i data-face="0"></i><span>可以按按看吗？</span>
+            </div>
+            <div class="bubble bubble-two">
+              <i data-face="1"></i><span aria-live="polite">当然可以 ✨</span>
+            </div>
+          </div>
+          <div id="toyProgress" class="toy-progress" role="status" aria-live="polite">试按小键盘 · 点亮 0 / 4</div>
+          <div class="site-credit">
+            <span class="product"></span> 用户测试体验
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="session" class="session-screen screen hidden">
+      <div class="site-frame-wrap">
+        <div id="loadingSite" class="hidden" role="status">
+          <i data-icon="wave"></i> 正在打开体验网站…
+        </div>
+        <iframe
+          id="targetFrame"
+          title="产品体验"
+          src="about:blank"
+          sandbox="allow-scripts allow-forms allow-same-origin"
+          referrerpolicy="no-referrer"
+        ></iframe>
+        <div id="frameFallback" class="frame-fallback hidden">
+          <i data-icon="link"></i>
+          <h2>暂时无法在这里打开网站</h2>
+          <p>可以在新标签页体验，结束后回到这里继续访谈。</p>
+          <a class="external" target="_blank" rel="noopener noreferrer"
+            >新标签打开 ↗</a
+          ><button class="skip-btn" id="keepWaiting">继续等待加载</button>
+        </div>
+      </div>
+      <aside id="dock">
+        <details open>
+          <summary>本次任务</summary>
+          <p class="assignment"></p>
+        </details>
+        <a class="external" target="_blank" rel="noopener noreferrer"
+          >新标签打开 ↗</a
+        >
+      </aside>
+      <video
+        id="selfView"
+        muted
+        autoplay
+        playsinline
+        disablepictureinpicture
+        aria-label="本机摄像头预览"
+        hidden
+      ></video>
+      <section
+        id="interviewPanel"
+        class="interview-panel hidden"
+        aria-label="实时语音访谈"
+      >
+        <div class="interview-top">
+          <div>
+            <strong>实时语音访谈</strong
+            ><span
+              ><i class="call-dot"></i>
+              <span id="interviewMode">与 AI 访谈员对话</span></span
+            >
+          </div>
+          <button
+            type="button"
+            id="cameraToggle"
+            aria-controls="selfView"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="6" width="13" height="12" rx="2.5" />
+              <path d="M15 10l7-4v12l-7-4z" />
+              <path class="camera-slash" d="M3 3l18 18" />
+            </svg>
+            <span>开启摄像头</span>
+          </button>
+          <button data-dialog="history" id="turn" title="查看对话记录"></button
+          ><button
+            id="minimizeInterview"
+            title="最小化访谈并暂停麦克风和摄像头"
+            aria-label="最小化访谈"
+          >
+            −
+          </button>
+        </div>
+        <p id="cameraNote" role="status" hidden></p>
+        <div class="voice-stage">
+          <div id="voiceOrb" class="voice-orb" aria-hidden="true">
+            <canvas width="280" height="280"></canvas>
+          </div>
+          <strong id="voiceStatus" role="status">准备连接</strong
+          ><span id="voiceSubstatus">连接后，AI 会先向你提问</span>
+        </div>
+        <div class="voice-question">
+          <small id="questionSource">实时字幕</small>
+          <p id="currentQuestion" aria-live="polite"></p>
+        </div>
+        <div class="voice-answer">
+          <span>你的回答</span>
+          <p id="heardText">直接说话，或在下方输入文字。</p>
+        </div>
+        <div class="voice-controls">
+          <button
+            id="replay"
+            class="voice-secondary"
+            title="重听问题"
+            aria-label="重听问题"
+          >
+            ↻
+          </button>
+          <button id="micButton" class="mic-button" aria-label="打开麦克风">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0M12 18v4M8 22h8" />
+              <path id="slash" d="M3 3l18 18" />
+            </svg>
+          </button>
+          <button
+            id="interruptButton"
+            class="voice-secondary"
+            aria-label="打断 AI"
+            title="打断 AI"
+            disabled
+          >
+            Ⅱ
+          </button>
+        </div>
+        <p id="voiceHint" class="voice-hint" role="status"></p>
+        <form id="answerForm" class="interview-compose">
+          <div>
+            <textarea
+              id="answer"
+              aria-label="文字回答"
+              rows="2"
+              maxlength="2000"
+              placeholder="也可以打字回答，回车发送"
+            ></textarea
+            ><button id="send" aria-label="发送回答">
+              <i data-icon="up"></i>
+            </button>
+          </div>
+        </form>
+        <div class="interview-bottom">
+          <button id="finishInterview" disabled>
+            结束访谈，进入感谢页 <i data-icon="next"></i>
+          </button>
+        </div>
+      </section>
+      <button id="reopenInterview" class="reopen-interview hidden">
+        <i data-icon="wave"></i> <span id="resumeText">继续访谈</span>
+        <span>↗</span>
+      </button>
+      <section id="thanks" class="thanks-overlay hidden">
+        <div class="thanks-card">
+          <div class="thanks-flower" data-glyph="heart"></div>
+          <div class="thanks-kicker">访谈已结束</div>
+          <h2>谢谢你，帮我们把<br /><span id="shortName"></span> 做得更好。</h2>
+          <p id="confirmation">
+            你的真实体验比“正确答案”更有帮助。提交前可以核对和修改回答。若希望收到产品更新，可以留下邮箱，也可以直接结束。
+          </p>
+          <form id="emailForm">
+            <details id="review">
+              <summary></summary>
+              <div id="transcript"></div>
+            </details>
+            <div id="clip" class="hidden">
+              <video controls playsinline></video
+              ><label
+                ><input type="checkbox" id="attach" checked />
+                提交无声录屏，用于操作分析和热力图</label
+              >
+            </div>
+            <label class="opt"
+              ><input type="checkbox" id="again" /> 我愿意参加后续复测</label
+            >
+            <label id="onlyRetest" class="opt hidden"
+              ><input type="checkbox" id="retestOnly" />
+              只接受复测联系，不接收产品更新</label
+            >
+            <label id="emailLabel" for="emailInput">邮箱（可选）</label>
+            <div class="email-row">
+              <input
+                id="emailInput"
+                type="email"
+                maxlength="100"
+                autocomplete="email"
+                placeholder="name@example.com"
+              /><button type="submit" id="submit">完成体验</button>
+            </div>
+            <div id="emailMessage" class="email-message" role="alert"></div>
+          </form>
+          <button id="skipEmail" class="skip-btn">不留邮箱，直接完成</button
+          ><small id="privacy"
+            >联系方式仅供研究方联系，不会交给 AI 分析。</small
+          >
+        </div>
+      </section>
+    </div>
+    <dialog id="helpModal" class="help-card">
+      <button id="closeHelp" class="modal-close" aria-label="关闭">×</button>
+      <h2>关于这次测试</h2>
+      <p id="productIntro"></p>
+      <p class="assignment"></p>
+      <p>
+        网站打不开时可选「新标签打开」，体验后回到本页。进入访谈会停止录屏。语音转写后由
+        DeepSeek 追问，可随时静音、打断或改用文字。
+      </p>
+      <button id="helpOkay" class="modal-primary">我知道了</button>
+    </dialog>
+    <dialog id="consentModal" class="consent-card">
+      <i data-icon="wave" class="signal"></i>
+      <div class="modal-kicker">开始之前</div>
+      <h2>请先了解录制说明</h2>
+      <p>
+        同意后会记录体验时长、打开方式、网站主动提供的试玩、修改、保存、定制等步骤、完成情况和访谈回答。语音在研究方的设备上转写，不保存麦克风录音。转写文字和打字回答会交给
+        DeepSeek 追问和分析。请勿透露敏感信息，可随时退出。
+      </p>
+      <div class="consent-points">
+        <div>
+          <span>01</span>
+          <p class="assignment"></p>
+        </div>
+        <div>
+          <span>02</span>
+          <p>与 AI 访谈员交流，可用语音或文字。摄像头可选，画面仅自己可见。</p>
+        </div>
+        <div>
+          <span>03</span>
+          <p>核对回答并提交，可选留邮箱。</p>
+        </div>
+      </div>
+      <label class="opt" id="captureChoice"
+        ><input type="checkbox" id="capture" />
+        同意录制体验画面（可选，不含声音）</label
+      >
+      <p id="captureNote" role="status">
+        请只共享本标签页，避开个人信息。提交的录屏由研究方在本机提取画面变化和疑似按键位置，生成热力图。操作摘要会与访谈一起交给 DeepSeek 分析。最长 10
+        分钟，进入访谈时自动停止，提交前可取消附带录屏。
+      </p>
+      <div class="consent-actions">
+        <button id="cancelConsent" class="secondary-btn">暂不进入</button
+        ><button id="acceptConsent" class="main-cta">
+          同意并继续 <i data-icon="next"></i>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="outcome" class="help-card">
+      <button id="back" class="modal-close" aria-label="继续体验">×</button>
+      <div class="stage-milestone"><span aria-hidden="true">✓</span><div><strong>第一站已到达</strong><small>卡住的地方，也值得聊聊</small></div></div>
+      <h2>刚才的任务完成得怎么样？</h2>
+      <p class="assignment"></p>
+      <div id="choices">
+        <button>完成</button><button>部分完成</button><button>未完成</button>
+      </div>
+      <p>不用勉强做完，卡住的地方也值得聊聊。</p>
+      <label class="opt"
+        ><input type="checkbox" id="useMic" checked />
+        开启语音访谈，允许麦克风后可直接说话</label
+      >
+      <label class="opt"
+        ><input type="checkbox" id="useCamera" checked />
+        开启摄像头，在自己的画面上进行访谈</label
+      >
+      <p id="cameraInfo">
+        画面只在本机显示，不录制、不上传。关掉摄像头后，可在测试网站旁继续访谈。
+      </p>
+      <button class="modal-primary" id="startInterview" disabled>
+        开始访谈 <i data-icon="next"></i>
+      </button>
+    </dialog>
+    <dialog id="history">
+      <button class="modal-close" aria-label="关闭">×</button>
+      <div class="modal-kicker"><i data-icon="conversation"></i> 实时访谈</div>
+      <h2>对话记录</h2>
+      <div id="historyList"></div>
+    </dialog>
+    <dialog id="settings">
+      <button class="modal-close" aria-label="关闭">×</button>
+      <div class="modal-kicker"><i data-icon="gear"></i> 访谈设置</div>
+      <h2>选择回答方式</h2>
+      <label class="opt"
+        ><input type="checkbox" id="voiceDefault" checked />
+        开始访谈时使用语音</label
+      >
+      <p>
+        进入访谈后才会请求麦克风权限。你可以随时打断、重听，或者直接输入文字。
+      </p>
+      <label class="opt"
+        ><input type="checkbox" id="cameraDefault" checked />
+        开始访谈时开启摄像头</label
+      >
+      <p>摄像头仅用于本机预览，访谈时可随时切换回测试网站。</p>
+      <p id="voicePrefNote"></p>
+      <button class="modal-primary" data-close>保存设置</button>
+    </dialog>
+    <dialog id="privacyInfo">
+      <button class="modal-close" aria-label="关闭">×</button>
+      <div class="modal-kicker"><i data-icon="focus"></i> 录制说明</div>
+      <h2>这次体验会记录什么？</h2>
+      <p>
+        我们会记录体验时长、网站打开方式、网站主动提供的试玩、修改、保存、定制等步骤、任务完成情况和访谈回答。录屏需要单独授权，只录制选定标签页的画面。你可以随时停止，提交前也能取消附带录屏。
+      </p>
+      <p>
+        访谈时的摄像头画面只在本机显示，不会录制或上传。麦克风录音仅用于转写。研究方不会保存语音，文字内容会由
+        DeepSeek 追问和分析。请勿输入敏感信息。
+      </p>
+      <button class="modal-primary" data-close>我知道了</button>
+    </dialog>
+    <dialog id="guide">
+      <button class="modal-close" aria-label="关闭">×</button>
+      <div class="modal-kicker"><i data-icon="stars"></i> 测试导览</div>
+      <h2>约 10–15 分钟，按你的节奏来</h2>
+      <div class="consent-points">
+        <div>
+          <span>01</span>
+          <p>体验产品。按平时的方式尝试任务，卡住了也没关系。</p>
+        </div>
+        <div>
+          <span>02</span>
+          <p>
+            跟 AI 聊一聊。说说刚才做了什么、哪里不顺手。你可以用语音或文字回答。
+          </p>
+        </div>
+        <div>
+          <span>03</span>
+          <p>核对并提交。可以修改转写、回看录屏、选择是否愿意参加复测。</p>
+        </div>
+      </div>
+      <button class="modal-primary" data-close>我知道了</button>
+    </dialog>
+    <dialog id="visitorInfo">
+      <button class="modal-close" aria-label="关闭">×</button>
+      <div class="modal-kicker"><i data-icon="person"></i> 受访者</div>
+      <h2 class="product">体验研究</h2>
+      <p id="visitorStatus"></p>
+      <p>无需注册。提交时可自愿留下联系方式，也可以直接完成。</p>
+      <button class="modal-primary" data-close>返回</button>
+    </dialog>
+  </body>
+</html>

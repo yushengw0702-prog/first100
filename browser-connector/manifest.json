@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "First100 本地评论连接器",
+  "version": "1.3.2",
+  "description": "工作台点击开始招募后读取抖音、小红书评论。仅在点击开始建联后尝试发送确认的邀请。",
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.xiaohongshu.com/*",
+    "https://www.douyin.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/relay.html"
+      ],
+      "run_at": "document_end",
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
+}

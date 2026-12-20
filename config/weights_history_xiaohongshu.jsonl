@@ -1,0 +1,1 @@
+{"platform":"xiaohongshu","version":1,"updated_at":"2026-12-19","basis":"2026-12-19 小红书 55 条主清单复核：intent_score 90/92 占 30/55（顶部效应），real_score 70-75 占 46/55（区分度低，SD 7.7），freshness SD 15.9（三因子最高）。平台专属权重：0.45×意愿 + 0.25×真人 + 0.30×新鲜度；不与抖音（0.50/0.30/0.20）共用。","weights":{"intent":0.45,"real":0.25,"freshness":0.30},"tiers":{"A":75,"B":60}}

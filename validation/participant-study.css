@@ -1,0 +1,434 @@
+/* Interactive toy on the same orbital field as the recruitment assistant. */
+.scene {
+  position: relative;
+  container-type: inline-size;
+  width: min(92%, 107vh, 980px);
+  aspect-ratio: 850/680;
+}
+.scene:before {
+  content: "";
+  position: absolute;
+  inset: 91% 19% 0;
+  background: radial-gradient(ellipse, #0002, transparent 68%);
+  filter: blur(4px);
+}
+.orbits {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  width: 100%;
+  stroke-width: 1;
+}
+.orbits circle {
+  fill: #101010;
+  stroke: none;
+  filter: drop-shadow(0 0 4px #0006);
+}
+.orbits .gold circle {
+  fill: #ffc700;
+  filter: drop-shadow(0 0 6px #ffc700);
+}
+.keyboard-toy {
+  position: absolute;
+  inset: 19% 24.5% 23%;
+  transform: rotate(-15deg) skewX(2deg);
+  border-radius: 7cqw;
+  padding: 4cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.3cqw;
+  background:
+    radial-gradient(#0006 0.082cqw, transparent 0.12cqw) 0 0/0.53cqw 0.53cqw,
+    linear-gradient(172deg, white, #dfdfdf);
+  border: 1px solid #333;
+  box-shadow:
+    inset 0 0.5cqw 0.6cqw white,
+    inset 0 -0.35cqw 0.6cqw #0003,
+    0 0.45cqw #bdbdbd,
+    0 0.56cqw #151515,
+    0 1.2cqw #bbb,
+    0 1.3cqw #141414,
+    0 1.9cqw #aaa,
+    0 2.1cqw #171717,
+    0 3.8cqw 4.7cqw #0002;
+}
+.keyboard-toy:before,
+.keyboard-toy:after {
+  content: "";
+  position: absolute;
+  left: 49%;
+  top: 3%;
+  height: 0.85cqw;
+  width: 0.85cqw;
+  background: #181818;
+  box-shadow:
+    inset 0 0.2cqw #777,
+    0 0.11cqw white;
+  border-radius: 50%;
+}
+.keyboard-toy:after {
+  top: auto;
+  bottom: 3%;
+}
+.keyboard-toy span {
+  --face: #fff;
+  --edge: #bbb;
+  --ink: #111;
+  position: relative;
+  border-radius: 4cqw;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  cursor: pointer;
+  outline-offset: 5px;
+  user-select: none;
+  touch-action: manipulation;
+  background: #1b1b1b;
+  box-shadow:
+    0 0 0 0.42cqw #272727,
+    0 0.35cqw 0.1cqw 0.35cqw #fff8;
+}
+.keyboard-toy span:before,
+.keyboard-toy span:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: transform 0.12s ease-out;
+}
+.keyboard-toy span:before {
+  background:
+    radial-gradient(#1118 0.095cqw, transparent 0.105cqw) 0 0/0.5cqw 0.5cqw,
+    linear-gradient(100deg, #0003, transparent 50%, #0002),
+    var(--edge);
+  box-shadow: inset 0 -0.2cqw 0.3cqw #0004;
+}
+.keyboard-toy span:after {
+  background:
+    linear-gradient(165deg, #ffffff24, transparent 40%, #0000000f), var(--face);
+  box-shadow:
+    inset 0 -0.2cqw 0.2cqw #0001,
+    inset 0 0.3cqw 0.25cqw #fff7,
+    0 0 0 1px #1e1e1e;
+}
+.keyboard-toy span svg {
+  width: 62%;
+  height: 70%;
+  z-index: 1;
+  color: var(--ink);
+  pointer-events: none;
+  transition: transform 0.12s ease-out;
+}
+.keyboard-toy span:after,
+.keyboard-toy span svg {
+  transform: translate(0.24cqw, -1.52cqw);
+}
+.keyboard-toy span:nth-child(2) {
+  --face: #ffc700;
+  --edge: #c69900;
+}
+.keyboard-toy span:nth-child(3) {
+  --face: #191919;
+  --edge: #292929;
+  --ink: #fff;
+}
+.keyboard-toy span:nth-child(3):after {
+  box-shadow:
+    inset 0 0.28cqw 0.3cqw #fff3,
+    0 0 0 1px black;
+}
+.keyboard-toy span:is(:active, .press):after,
+.keyboard-toy span:is(:active, .press) svg {
+  transform: translate(0, -0.14cqw);
+}
+@media (hover: hover) {
+  .keyboard-toy span:hover:after {
+    filter: brightness(1.08);
+  }
+  .keyboard-toy span:not(:active, .press):hover svg {
+    transform: translate(0.24cqw, -1.52cqw) scale(1.05);
+  }
+}
+.bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: clamp(13px, 1.75cqw, 19px);
+}
+.bubble i {
+  width: 9.7cqw;
+  height: 9.7cqw;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  padding: 1.33cqw;
+  background: #fff;
+  box-shadow: 0 0.5cqw 1.8cqw #0002;
+}
+.bubble svg {
+  width: 100%;
+}
+.bubble i:after {
+  content: "";
+  position: absolute;
+  width: 16%;
+  height: 16%;
+  bottom: 1%;
+  right: 4%;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid white;
+}
+.bubble span {
+  background: #fff;
+  box-shadow: 0 3px 16px #0001;
+  padding: 1.1cqw 1.8cqw;
+  border: 1px solid #e8e8e8;
+  border-radius: 1.3cqw 1.3cqw 1.3cqw 0.2cqw;
+}
+.bubble-one {
+  right: 4%;
+  top: 8%;
+}
+.bubble-two {
+  left: 4%;
+  bottom: 9%;
+  flex-direction: row-reverse;
+}
+.bubble-two span {
+  border-radius: 1.3cqw 1.3cqw 0.2cqw 1.3cqw;
+}
+dialog,
+.thanks-card {
+  width: min(516px, calc(100% - 32px));
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 16px 60px #0001;
+  padding: 30px;
+}
+dialog {
+  max-height: calc(100dvh - 36px);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #1115;
+  backdrop-filter: blur(3px);
+}
+dialog h2,
+.thanks-card h2 {
+  font:
+    400 25px/1.47 C82,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  margin: 8px 0 14px;
+}
+dialog p,
+.thanks-card p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #525252;
+  margin: 10px 0;
+  text-wrap: pretty;
+}
+.modal-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 32px;
+  height: 32px;
+}
+.modal-kicker,
+.thanks-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #686868;
+  font-size: 13px;
+}
+.signal + .modal-kicker {
+  margin-top: 14px;
+}
+.modal-primary {
+  margin-top: 12px;
+}
+.consent-points,
+#historyList section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 16px;
+  margin: 20px 0;
+}
+.consent-points > div {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+.consent-points > div + div {
+  border-top: 1px solid var(--line);
+}
+.consent-points span {
+  font: 20px var(--dots);
+}
+.consent-points p {
+  color: #222;
+}
+.opt,
+#clip label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  margin: 15px 0;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #121212;
+  flex: none;
+  margin: 0;
+}
+#captureNote {
+  font-size: 13px;
+  margin: -6px 0 0 25px;
+}
+.consent-actions,
+#choices {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.secondary-btn,
+#choices button {
+  border: 1px solid #ddd;
+  font-size: 14px;
+  padding: 10px 16px;
+}
+#choices button {
+  flex: 1;
+}
+#choices button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+#startInterview {
+  width: 100%;
+}
+#historyList section {
+  font-size: 14px;
+  margin: 12px 0;
+  padding: 14px 16px;
+}
+#historyList section:nth-child(even) {
+  background: #fff9e0;
+}
+#historyList p {
+  white-space: pre-wrap;
+  margin: 5px 0 0;
+}
+#helpModal .assignment {
+  border-left: 3px solid var(--gold);
+  padding-left: 14px;
+  color: #141414;
+}
+.thanks-overlay {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow: auto;
+  align-items: safe center;
+  padding: 26px 0;
+}
+.thanks-card {
+  text-align: center;
+}
+.thanks-flower {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.thanks-flower svg {
+  width: 70%;
+}
+.thanks-kicker {
+  justify-content: center;
+  margin-top: 14px;
+}
+.thanks-card form {
+  margin: 20px 0 0;
+  text-align: left;
+  font-size: 14px;
+}
+#review {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+#review label {
+  display: block;
+  font-size: 14px;
+  margin-top: 14px;
+}
+#review textarea,
+.email-row input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 14px;
+  resize: vertical;
+}
+#review textarea {
+  margin: 5px 0 12px;
+}
+#clip video {
+  width: 100%;
+  max-height: 210px;
+  background: #111;
+  margin: 16px 0 0;
+  border-radius: 6px;
+}
+#onlyRetest {
+  margin: -6px 0 14px 25px;
+  font-size: 13px;
+}
+.email-row {
+  display: flex;
+  gap: 9px;
+  margin-top: 7px;
+}
+.email-message {
+  color: #a33917;
+  font-size: 13px;
+}
+.email-message:not(:empty) {
+  margin-top: 10px;
+}
+.skip-btn {
+  margin: 14px 0 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 6px;
+}
+#privacy {
+  display: block;
+  margin-top: 12px;
+}

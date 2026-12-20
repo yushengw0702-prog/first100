@@ -1,0 +1,146 @@
+/* 语音访谈条：与原 styles.css 的纸色/墨绿配色保持一致，只补充语音控件样式。 */
+
+.voice-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 2px 4px 9px;
+}
+
+.voice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+}
+
+.voice-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.voice-select {
+  max-width: 210px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.voice-status {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.voice-stop-btn {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 122, 92, 0.45);
+  border-radius: 999px;
+  background: var(--coral-soft);
+  color: #80361f;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.voice-stop-btn:hover {
+  background: #ffe3d7;
+  transform: translateY(-1px);
+}
+
+.voice-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.voice-btn.active {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.voice-btn.recording {
+  background: var(--coral);
+  color: #fff7f2;
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  animation: none;
+}
+
+@keyframes voice-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 92, 0.45);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 122, 92, 0);
+  }
+}
+
+.voice-test-link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.voice-test-link:hover {
+  border-color: rgba(16, 32, 28, 0.35);
+  background: var(--lime-soft);
+}
+
+@media (max-width: 900px) {
+  .voice-status {
+    flex-basis: 100%;
+    order: 4;
+  }
+
+  .voice-stop-btn {
+    order: 5;
+  }
+}
+
+@media (max-width: 520px) {
+  .api-badge {
+    display: none;
+  }
+
+  .voice-test-link {
+    white-space: nowrap;
+  }
+
+  .topbar-title h2 {
+    white-space: nowrap;
+  }
+
+  .voice-select {
+    max-width: 150px;
+  }
+
+  .voice-status {
+    flex-basis: 100%;
+    order: 4;
+  }
+}

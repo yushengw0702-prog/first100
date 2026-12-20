@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>语音访谈测试 · OPC Agent</title>
+    <style>
+      :root {
+        --ink: #10201c; --paper: #f4f0e7; --white: #fffdf8; --lime: #c9f06b;
+        --coral: #ff7a5c; --coral-soft: #fff0ea; --muted: #7a8177; --muted-2: #5e665f;
+        --line: rgba(16, 32, 28, 0.12); --line-strong: rgba(16, 32, 28, 0.2);
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body { margin: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+      [hidden] { display: none !important; }
+      button, textarea, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+        outline: 3px solid rgba(201, 240, 107, .85); outline-offset: 2px;
+      }
+
+      .shell { display: flex; flex-direction: column; height: 100vh; }
+
+      /* 顶栏 */
+      .topbar {
+        flex: 0 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 12px 20px; border-bottom: 1px solid rgba(16,32,28,.09);
+        background: rgba(244,240,231,.92);
+      }
+      .topbar h1 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+      .topbar .sub { flex-basis: 100%; margin: 0; color: var(--muted-2); font-size: 12.5px; line-height: 1.6; }
+      .top-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+      .btn {
+        border: 1px solid var(--line-strong); background: var(--white); color: var(--ink);
+        border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+        transition: transform .15s ease, background .15s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn.primary { background: var(--lime); border-color: transparent; }
+      .btn.dark { background: var(--ink); color: var(--lime); border-color: transparent; }
+      .btn.danger { background: var(--coral-soft); border-color: rgba(255,122,92,.45); color: #80361f; }
+
+      /* 设置区 */
+      .settings { flex: 0 0 auto; padding: 0 20px; border-bottom: 1px solid rgba(16,32,28,.08); background: rgba(255,253,248,.6); }
+      .settings summary { padding: 9px 0; font-size: 12.5px; font-weight: 800; color: var(--muted-2); cursor: pointer; }
+      .settings-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 0 14px; }
+      .settings-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; flex: 1 1 220px; }
+      .settings-grid select, .settings-grid input {
+        border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper);
+        padding: 8px 10px; font-size: 13px; color: var(--ink);
+      }
+      .settings .hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+      /* 对话区 */
+      .chat { flex: 1 1 auto; overflow-y: auto; padding: 22px 20px 12px; scroll-behavior: smooth; }
+      .chat-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 10px; }
+      .row { display: flex; gap: 10px; align-items: flex-start; animation: in .22s ease both; }
+      .row.user { flex-direction: row-reverse; }
+      @keyframes in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+      .avatar {
+        flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px;
+        border-radius: 12px; background: var(--ink); color: var(--lime); font-size: 12px; font-weight: 800;
+      }
+      .row.user .avatar { background: var(--lime); color: var(--ink); }
+      .bubble {
+        max-width: min(680px, 86%); padding: 12px 16px; background: var(--white);
+        border: 1px solid rgba(16,32,28,.1); border-radius: 18px 18px 18px 6px;
+        font-size: 15px; line-height: 1.75; overflow-wrap: anywhere;
+        box-shadow: 0 8px 22px rgba(16,32,28,.05);
+      }
+      .row.user .bubble { background: var(--ink); color: #f7f2e7; border-color: transparent; border-radius: 18px 18px 6px 18px; }
+      .bubble.interim { opacity: .72; font-style: italic; border-style: dashed; }
+      .bubble .tail { color: var(--muted); font-size: 11px; font-style: normal; }
+      .progress-note { text-align: center; color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; }
+      .record-card {
+        background: #f1ecdf; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      }
+      .record-card h2 { margin: 0 0 10px; font-size: 16px; }
+      .record-card pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.75; max-height: 380px; overflow: auto; }
+      .record-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+      /* 实时字幕条 */
+      .caption-zone { flex: 0 0 auto; padding: 8px 20px 0; }
+      .caption {
+        max-width: 880px; margin: 0 auto; min-height: 46px; display: flex; align-items: center; justify-content: center;
+        background: rgba(16,32,28,.92); color: #fff; border-radius: 14px; padding: 10px 18px;
+        font-size: 16px; line-height: 1.6; text-align: center; font-weight: 700;
+        visibility: visible; transition: opacity .2s ease;
+      }
+      .caption[hidden] { display: flex !important; visibility: hidden; opacity: 0; }
+      .caption .cap-done { color: var(--lime); }
+      .caption .cap-rest { color: #ffffff; }
+      .caption .cap-prefix { color: var(--muted); font-size: 12px; font-weight: 800; margin-right: 8px; flex: 0 0 auto; }
+      .caption.idle { background: rgba(16,32,28,.55); }
+      .caption.idle .cap-rest { color: rgba(255,255,255,.75); font-weight: 600; font-size: 13.5px; }
+
+      /* 输入区 */
+      .composer-wrap { flex: 0 0 auto; padding: 12px 20px 16px; background: linear-gradient(to top, var(--paper) 65%, rgba(244,240,231,0)); }
+      .composer {
+        max-width: 880px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px;
+        background: var(--white); border: 1px solid rgba(16,32,28,.13); border-radius: 22px; padding: 8px;
+        box-shadow: 0 12px 36px rgba(16,32,28,.08);
+      }
+      .composer:focus-within { border-color: rgba(16,32,28,.35); }
+      .composer textarea {
+        flex: 1 1 0%; min-width: 0; border: 0; outline: 0; resize: none; background: transparent;
+        font-size: 15px; line-height: 1.6; color: var(--ink); padding: 9px 4px; max-height: 140px;
+      }
+      .icon-btn, .send-btn { flex: 0 0 auto; border: 0; cursor: pointer; }
+      .icon-btn {
+        width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+        background: rgba(16,32,28,.065); color: var(--muted-2);
+      }
+      .icon-btn svg { width: 20px; height: 20px; }
+      .icon-btn.listening { background: var(--coral); color: #fff7f2; animation: pulse 1.2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,122,92,.45); } 50% { box-shadow: 0 0 0 8px rgba(255,122,92,0); } }
+      .send-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: var(--lime); border-radius: 14px; padding: 12px 18px; font-weight: 800; font-size: 14px; flex: 0 0 auto; }
+      .send-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+      .send-btn:hover { background: #16332b; }
+      .composer-hint { max-width: 880px; margin: 9px auto 0; text-align: center; color: var(--muted); font-size: 11px; }
+      .status-line { max-width: 880px; margin: 6px auto 0; text-align: center; color: var(--muted-2); font-size: 12px; min-height: 18px; }
+
+      @media (max-width: 640px) {
+        .topbar { padding: 10px 14px; }
+        .topbar h1 { font-size: 16px; }
+        .top-actions { margin-left: 0; }
+        .top-actions .btn { flex: 1 1 auto; }
+        .chat { padding: 16px 14px 8px; }
+        .caption-zone { padding: 8px 14px 0; }
+        .caption { font-size: 14.5px; }
+        .composer-wrap { padding: 10px 14px 12px; }
+        .bubble { max-width: calc(100% - 44px); font-size: 14.5px; }
+        .send-btn { padding: 12px 14px; flex: 0 0 auto; }
+        .send-label { display: none; }
+        .icon-btn { width: 38px; height: 38px; flex: 0 0 auto; }
+        .composer, .caption { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <h1>语音访谈测试</h1>
+        <div class="top-actions">
+          <button class="btn primary" id="start-btn" type="button">开始访谈</button>
+          <button class="btn" id="audition-btn" type="button">试听女声</button>
+          <button class="btn danger" id="stop-btn" type="button" hidden>停止朗读</button>
+          <button class="btn dark" id="record-btn" type="button" hidden>访谈记录</button>
+        </div>
+        <p class="sub">在同一个对话框里访谈：助手用女声提问并实时上字幕，你可以开口回答（实时转字幕）或直接在下方输入框打字回答。</p>
+      </header>
+
+      <details class="settings" id="settings">
+        <summary>朗读与接口设置（接入你们产品时看这里）</summary>
+        <div class="settings-grid">
+          <label>朗读模式
+            <select id="mode-select">
+              <option value="auto" selected>自动（优先后端女声，失败切浏览器女声）</option>
+              <option value="browser">仅浏览器女声（不依赖后端）</option>
+            </select>
+          </label>
+          <label>浏览器女声音色
+            <select id="voice-select"><option value="">系统默认中文女声</option></select>
+          </label>
+          <label>后端 TTS 接口地址（POST /api/voice/tts）
+            <input type="text" id="endpoint-input" spellcheck="false" />
+          </label>
+        </div>
+        <p class="hint">直接双击打开本页文件时，后端女声连不上会自动切浏览器女声。要用后端女声（豆包/Edge），请通过服务地址打开本页（主网页顶部「语音访谈测试」按钮即同源打开），或把后端运行在 127.0.0.1:8787。接入接口：POST {"text": "..."} 返回 {"url": "/media/voice/xxx.mp3"} 后直接播放。</p>
+      </details>
+
+      <main class="chat" id="chat" aria-label="访谈对话">
+        <div class="chat-inner" id="messages"></div>
+      </main>
+
+      <div class="caption-zone">
+        <div class="caption idle" id="caption" role="status" aria-live="polite">
+          <span class="cap-text" id="caption-text">字幕待机：点「开始访谈」后，助手的问题会以女声朗读并在这里逐字同步成字幕。</span>
+        </div>
+        <div class="status-line" id="status-line" role="status"></div>
+      </div>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <button class="icon-btn" id="mic-btn" type="button" aria-label="开口回答" aria-pressed="false" title="开口回答（语音输入）">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+          <textarea id="answer-input" rows="1" placeholder="打字回答助手的问题，或点麦克风开口……" aria-label="回答输入"></textarea>
+          <button class="send-btn" id="send-btn" type="submit" aria-label="发送回答"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 15-7-4 7 4 7-15-7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg><span class="send-label">发送</span></button>
+        </form>
+        <p class="composer-hint">Enter 发送 · Shift + Enter 换行 · 点麦克风开口回答（实时字幕）· 正在打字时录音会自动停下</p>
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+        const QUESTIONS = [
+          "你最近一次使用这款产品是什么时候？当时在做什么？",
+          "整个过程中，哪一步最让你觉得顺手？为什么？",
+          "有没有哪一步卡住你，或者让你有点烦躁？当时具体发生了什么？",
+          "如果只能改一个地方，你最想改哪里？",
+          "最后一题：你会推荐它给朋友吗？为什么？",
+        ];
+        const WELCOME = "你好，我是来了解你产品体验的访谈员，一共问 5 个问题。你可以开口回答，也可以打字回答，我们开始吧。";
+        const AUDITION = "你好，我是语音访谈测试员。这是一段女声试听，你能听清吗？";
+        const FEMALE_HINTS = ["xiaoxiao", "yaoyao", "tingting", "xiaoyu", "meijia", "huihui", "yunxia", "xiaohan", "xiaoyi"];
+        const TTS_TIMEOUT_MS = 8000;
+        const CHARS_PER_SEC = 4.2;
+
+        const $ = (id) => document.getElementById(id);
+        const nodes = {
+          startBtn: $("start-btn"), auditionBtn: $("audition-btn"), stopBtn: $("stop-btn"), recordBtn: $("record-btn"),
+          modeSelect: $("mode-select"), voiceSelect: $("voice-select"), endpointInput: $("endpoint-input"),
+          chat: $("chat"), messages: $("messages"), caption: $("caption"), captionText: $("caption-text"),
+          statusLine: $("status-line"), composer: $("composer"), answerInput: $("answer-input"),
+          micBtn: $("mic-btn"), sendBtn: $("send-btn"),
+        };
+
+        const state = {
+          idx: 0, qa: [], started: false, finished: false,
+          audio: null, speaking: false, speakSeq: 0, progressTimer: null,
+          recognition: null, listening: false, fromRecognition: false,
+          interimBubble: null, interimText: "",
+          browserVoices: new Map(),
+        };
+
+        function setStatus(text) { nodes.statusLine.textContent = text; }
+        function defaultEndpoint() {
+          if (location.protocol === "http:" || location.protocol === "https:") return location.origin + "/api/voice/tts";
+          return "http://127.0.0.1:8787/api/voice/tts";
+        }
+        nodes.endpointInput.value = defaultEndpoint();
+
+        function scrollBottom() {
+          window.requestAnimationFrame(() => {
+            nodes.chat.scrollTo({ top: nodes.chat.scrollHeight, behavior: "smooth" });
+          });
+        }
+
+        // ---------- 对话气泡 ----------
+        function appendBubble(role, text, extraClass) {
+          const row = document.createElement("div");
+          row.className = "message-row row " + role;
+          const avatar = document.createElement("div");
+          avatar.className = "avatar";
+          avatar.textContent = role === "user" ? "你" : "AI";
+          const bubble = document.createElement("div");
+          bubble.className = "bubble" + (extraClass ? " " + extraClass : "");
+          bubble.textContent = text;
+          row.append(avatar, bubble);
+          nodes.messages.appendChild(row);
+          scrollBottom();
+          return bubble;
+        }
+        function appendNote(text) {
+          const note = document.createElement("div");
+          note.className = "progress-note";
+          note.textContent = text;
+          nodes.messages.appendChild(note);
+          scrollBottom();
+          return note;
+        }
+
+        // ---------- 实时字幕 ----------
+        function setCaptionIdle(text) {
+          nodes.caption.classList.add("idle");
+          nodes.captionText.textContent = text;
+        }
+        function setCaptionProgress(prefix, fullText, doneChars) {
+          nodes.caption.classList.remove("idle");
+          const done = Math.max(0, Math.min(fullText.length, doneChars || 0));
+          const head = document.createElement("span");
+          head.className = "cap-done";
+          head.textContent = fullText.slice(0, done);
+          const tail = document.createElement("span");
+          tail.className = "cap-rest";
+          tail.textContent = fullText.slice(done);
+          const nodesToShow = [];
+          if (prefix) {
+            const pre = document.createElement("span");
+            pre.className = "cap-prefix";
+            pre.textContent = prefix;
+            nodesToShow.push(pre);
+          }
+          nodesToShow.push(head, tail);
+          nodes.captionText.replaceChildren(...nodesToShow);
+        }
+        function setCaptionListening(interimText) {
+          nodes.caption.classList.remove("idle");
+          const pre = document.createElement("span");
+          pre.className = "cap-prefix";
+          pre.textContent = "你说：";
+          const body = document.createElement("span");
+          body.className = "cap-rest";
+          body.textContent = interimText || "正在听，请直接说话回答……";
+          nodes.captionText.replaceChildren(pre, body);
+        }
+
+        // ---------- 浏览器女声 ----------
+        function waitForVoices(timeoutMs) {
+          return new Promise((resolve) => {
+            if (!("speechSynthesis" in window)) { resolve(); return; }
+            if (window.speechSynthesis.getVoices().length) { resolve(); return; }
+            const timer = window.setTimeout(resolve, timeoutMs);
+            const handler = () => {
+              window.clearTimeout(timer);
+              window.speechSynthesis.removeEventListener("voiceschanged", handler);
+              resolve();
+            };
+            window.speechSynthesis.addEventListener("voiceschanged", handler);
+          });
+        }
+        function pickBrowserVoice() {
+          const selected = nodes.voiceSelect.value || "";
+          if (selected && state.browserVoices.has(selected)) return state.browserVoices.get(selected);
+          const all = Array.from(state.browserVoices.values());
+          const chinese = all.filter((v) => /^zh[-_]/i.test(v.lang || ""));
+          const pool = chinese.length ? chinese : all;
+          for (const hint of FEMALE_HINTS) {
+            const found = pool.find((v) => (v.name || "").toLowerCase().includes(hint));
+            if (found) return found;
+          }
+          return pool[0] || null;
+        }
+        function refreshVoices() {
+          if (!("speechSynthesis" in window)) {
+            nodes.voiceSelect.innerHTML = "<option value=\"\">无浏览器语音（仅后端/打字）</option>";
+            nodes.voiceSelect.disabled = true;
+            return;
+          }
+          const voices = window.speechSynthesis.getVoices() || [];
+          state.browserVoices = new Map(voices.map((v) => [v.name, v]));
+          const chinese = voices.filter((v) => /^zh[-_]/i.test(v.lang || ""));
+          const pool = chinese.length ? chinese : voices;
+          const rank = (v) => {
+            const n = (v.name || "").toLowerCase();
+            const i = FEMALE_HINTS.findIndex((h) => n.includes(h));
+            return i < 0 ? 99 : i;
+          };
+          const sorted = pool.slice().sort((a, b) => rank(a) - rank(b));
+          const current = nodes.voiceSelect.value;
+          nodes.voiceSelect.innerHTML = "<option value=\"\">系统默认中文女声</option>";
+          for (const v of sorted) {
+            const option = document.createElement("option");
+            option.value = v.name;
+            option.textContent = v.name + "（" + (v.lang || "") + "）";
+            nodes.voiceSelect.appendChild(option);
+          }
+          if (current && state.browserVoices.has(current)) nodes.voiceSelect.value = current;
+        }
+
+        function clearProgressTimer() {
+          if (state.progressTimer) { window.clearInterval(state.progressTimer); state.progressTimer = null; }
+        }
+        function stopSpeakingInternal() {
+          clearProgressTimer();
+          if (state.audio) {
+            try { state.audio.pause(); state.audio.currentTime = 0; } catch (_e) { /* ignore */ }
+            state.audio = null;
+          }
+          if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+          }
+          state.speaking = false;
+          nodes.stopBtn.hidden = true;
+        }
+
+        function startEstimatedProgress(fullText, seq, onDone) {
+          clearProgressTimer();
+          const startedAt = Date.now();
+          state.progressTimer = window.setInterval(() => {
+            if (seq !== state.speakSeq || !state.speaking) { clearProgressTimer(); return; }
+            const elapsed = (Date.now() - startedAt) / 1000;
+            setCaptionProgress("字幕", fullText, Math.floor(elapsed * CHARS_PER_SEC));
+          }, 160);
+        }
+
+        async function speakWithBrowser(text, seq, done) {
+          if (!("speechSynthesis" in window)) { done(); return; }
+          await waitForVoices(900);
+          if (seq !== state.speakSeq) return;
+          await new Promise((r) => window.setTimeout(r, 60));
+          try { window.speechSynthesis.resume(); } catch (_e) { /* ignore */ }
+          const voice = pickBrowserVoice();
+          const utterance = new SpeechSynthesisUtterance(text.slice(0, 1200));
+          utterance.lang = "zh-CN";
+          if (voice) utterance.voice = voice;
+          utterance.rate = 1.03;
+          utterance.pitch = 1.05;
+          utterance.onboundary = (event) => {
+            if (seq !== state.speakSeq) return;
+            if (typeof event.charIndex === "number") {
+              clearProgressTimer();
+              setCaptionProgress("字幕", text, event.charIndex);
+            }
+          };
+          utterance.onend = done;
+          utterance.onerror = done;
+          startEstimatedProgress(text, seq, done);
+          try { window.speechSynthesis.speak(utterance); } catch (_e) { done(); }
+        }
+
+        async function speak(text, onDone) {
+          const seq = ++state.speakSeq;
+          stopSpeakingInternal();
+          stopListening();
+          discardInterimBubble();
+          state.speaking = true;
+          nodes.stopBtn.hidden = false;
+          setCaptionProgress("字幕", text, 0);
+          let doneCalled = false;
+          const done = () => {
+            if (doneCalled || seq !== state.speakSeq) return;
+            doneCalled = true;
+            clearProgressTimer();
+            state.speaking = false;
+            nodes.stopBtn.hidden = true;
+            setCaptionProgress("字幕", text, text.length);
+            if (onDone) window.setTimeout(onDone, 450);
+          };
+          if (nodes.modeSelect.value === "browser") {
+            await speakWithBrowser(text, seq, done);
+            return;
+          }
+          try {
+            const endpoint = nodes.endpointInput.value.trim() || defaultEndpoint();
+            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const timer = controller ? window.setTimeout(() => { try { controller.abort(); } catch (_e) { /* ignore */ } }, TTS_TIMEOUT_MS) : null;
+            let response;
+            try {
+              response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ text: text }),
+                signal: controller ? controller.signal : undefined,
+              });
+            } finally {
+              if (timer) window.clearTimeout(timer);
+            }
+            if (!response.ok) throw new Error("tts http " + response.status);
+            const data = await response.json();
+            if (!data || !data.url) throw new Error("tts no url");
+            const audioUrl = /^https?:\/\//i.test(data.url) ? data.url : new URL(data.url, endpoint).href;
+            const audio = new Audio(audioUrl);
+            state.audio = audio;
+            audio.onended = done;
+            audio.onerror = () => { state.audio = null; speakWithBrowser(text, seq, done); };
+            audio.ontimeupdate = () => {
+              if (seq !== state.speakSeq) return;
+              const d = audio.duration;
+              if (d && isFinite(d) && d > 0) {
+                clearProgressTimer();
+                setCaptionProgress("字幕", text, Math.floor((audio.currentTime / d) * text.length));
+              }
+            };
+            if (seq !== state.speakSeq) return;
+            startEstimatedProgress(text, seq, done);
+            await audio.play();
+          } catch (_e) {
+            if (seq !== state.speakSeq) return;
+            await speakWithBrowser(text, seq, done);
+          }
+        }
+
+        // ---------- 语音识别（实时字幕气泡） ----------
+        function recognitionCtor() {
+          return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        }
+        function updateMicBtn() {
+          const has = Boolean(recognitionCtor());
+          nodes.micBtn.disabled = !has;
+          nodes.micBtn.classList.toggle("listening", state.listening);
+          nodes.micBtn.setAttribute("aria-pressed", state.listening ? "true" : "false");
+          nodes.micBtn.title = has ? (state.listening ? "停止录音" : "开口回答（语音输入，实时字幕）") : "浏览器不支持语音识别，请打字回答";
+        }
+        function discardInterimBubble() {
+          if (state.interimBubble) {
+            const row = state.interimBubble.closest(".row");
+            if (row) row.remove();
+            state.interimBubble = null;
+            state.interimText = "";
+          }
+        }
+        function stopListening() {
+          if (state.recognition) {
+            try { state.recognition.abort(); } catch (_e) {
+              try { state.recognition.stop(); } catch (_e2) { /* ignore */ }
+            }
+            state.recognition = null;
+          }
+          state.listening = false;
+          updateMicBtn();
+        }
+        function ensureInterimBubble() {
+          if (!state.interimBubble) {
+            state.interimBubble = appendBubble("user", "", "interim");
+          }
+          return state.interimBubble;
+        }
+
+        function startListening() {
+          const Ctor = recognitionCtor();
+          if (!Ctor) {
+            setCaptionIdle("这个浏览器不支持语音识别，请直接在下方输入框打字回答。");
+            return;
+          }
+          if (state.speaking) stopSpeakingInternal();
+          state.speakSeq += 1;
+          stopListening();
+          discardInterimBubble();
+          const recognition = new Ctor();
+          recognition.lang = "zh-CN";
+          recognition.interimResults = true;
+          recognition.continuous = false;
+          recognition.maxAlternatives = 1;
+          state.recognition = recognition;
+          state.listening = true;
+          updateMicBtn();
+          setCaptionListening("");
+          setStatus("正在听，你的话会实时显示成字幕；也可以随时改打字。");
+          recognition.onresult = (event) => {
+            let full = "";
+            let hasFinal = false;
+            for (let i = 0; i < event.results.length; i += 1) {
+              const r = event.results[i];
+              full += r[0] ? r[0].transcript : "";
+              if (r.isFinal) hasFinal = true;
+            }
+            full = full.trim();
+            if (!full) return;
+            state.interimText = full;
+            const bubble = ensureInterimBubble();
+            bubble.textContent = full;
+            scrollBottom();
+            setCaptionListening(full);
+            if (hasFinal) {
+              const answer = full;
+              const finishedBubble = state.interimBubble;
+              state.interimBubble = null;
+              state.interimText = "";
+              if (finishedBubble) finishedBubble.classList.remove("interim");
+              state.listening = false;
+              state.recognition = null;
+              updateMicBtn();
+              window.setTimeout(() => advanceWithAnswer(answer), 350);
+            }
+          };
+          recognition.onerror = (event) => {
+            const code = event && event.error ? event.error : "";
+            if (code === "not-allowed" || code === "service-not-allowed") {
+              setCaptionIdle("麦克风权限被拒绝，请允许麦克风，或直接打字回答。");
+            } else if (code === "no-speech") {
+              setCaptionIdle("没有听到声音。点麦克风再说一次，或直接打字回答。");
+            } else if (code !== "aborted") {
+              setCaptionIdle("识别出错（" + code + "），请直接打字回答。");
+            }
+            discardInterimBubble();
+            state.listening = false;
+            updateMicBtn();
+          };
+          recognition.onend = () => {
+            const wasListening = state.listening;
+            state.recognition = null;
+            state.listening = false;
+            updateMicBtn();
+            if (wasListening && state.interimBubble && !state.finished) {
+              // 无最终结果的半句保留为草稿气泡，用户可打字续写或重录。
+              setCaptionIdle("录音结束。说完的话已留在上方气泡，可打字修改后发送，或点麦克风重录。");
+              nodes.answerInput.value = state.interimText;
+            }
+          };
+          try {
+            recognition.start();
+          } catch (_e) {
+            state.listening = false;
+            state.recognition = null;
+            updateMicBtn();
+            setCaptionIdle("麦克风启动失败，请直接打字回答。");
+          }
+        }
+
+        // ---------- 访谈流程 ----------
+        function showQuestion() {
+          if (state.idx >= QUESTIONS.length) { finishInterview(); return; }
+          const q = QUESTIONS[state.idx];
+          appendNote("第 " + (state.idx + 1) + " / " + QUESTIONS.length + " 题");
+          appendBubble("assistant", q);
+          setStatus("助手正在提问……");
+          speak(q, () => {
+            setStatus("轮到你回答：开口说或打字都可以。");
+            if (recognitionCtor() && !nodes.answerInput.value.trim()) startListening();
+            else setCaptionIdle("轮到你回答：开口说，或在下方打字发送。");
+          });
+        }
+
+        function advanceWithAnswer(answerText) {
+          if (state.finished || state.idx >= QUESTIONS.length) return;
+          stopListening();
+          state.speakSeq += 1;
+          stopSpeakingInternal();
+          const answer = String(answerText || "").trim() || "（未回答）";
+          state.qa.push({ q: QUESTIONS[state.idx], a: answer });
+          state.idx += 1;
+          showQuestion();
+        }
+
+        function submitTyped() {
+          const text = nodes.answerInput.value.trim();
+          if (!text) return;
+          nodes.answerInput.value = "";
+          discardInterimBubble();
+          appendBubble("user", text);
+          advanceWithAnswer(text);
+        }
+
+        function buildRecord() {
+          const lines = [];
+          lines.push("# 语音访谈测试记录");
+          lines.push("");
+          lines.push("- 时间：" + new Date().toLocaleString("zh-CN"));
+          lines.push("- 朗读模式：" + (nodes.modeSelect.value === "browser" ? "浏览器女声" : "自动（后端优先）"));
+          lines.push("");
+          state.qa.forEach((item, i) => {
+            lines.push("## " + (i + 1) + ". " + item.q);
+            lines.push("");
+            lines.push(item.a);
+            lines.push("");
+          });
+          return lines.join("\n");
+        }
+
+        function showRecord() {
+          const existing = nodes.messages.querySelector(".record-card");
+          if (existing) { existing.remove(); return; }
+          const card = document.createElement("div");
+          card.className = "record-card";
+          const h = document.createElement("h2");
+          h.textContent = "访谈记录";
+          const pre = document.createElement("pre");
+          pre.id = "record-text";
+          pre.textContent = buildRecord();
+          const actions = document.createElement("div");
+          actions.className = "record-actions";
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn";
+          copyBtn.textContent = "复制记录";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(buildRecord());
+              setStatus("记录已复制到剪贴板。");
+            } catch (_e) {
+              setStatus("复制失败，请长按选中记录文字复制。");
+            }
+          });
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn dark";
+          dlBtn.textContent = "下载记录 (.md)";
+          dlBtn.addEventListener("click", () => {
+            const blob = new Blob([buildRecord()], { type: "text/markdown;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "voice-interview-record.md";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+          actions.append(copyBtn, dlBtn);
+          card.append(h, pre, actions);
+          nodes.messages.appendChild(card);
+          scrollBottom();
+        }
+
+        function finishInterview() {
+          state.finished = true;
+          stopSpeakingInternal();
+          stopListening();
+          appendBubble("assistant", "好的，访谈就到这里，谢谢你的回答。你的回答记录已生成，可以在上方查看或下载。");
+          setCaptionIdle("访谈完成。开口的话和回答都在上方对话里，可以点「访谈记录」导出。");
+          setStatus("访谈完成。");
+          nodes.recordBtn.hidden = false;
+          nodes.recordBtn.textContent = "访谈记录";
+          speak("好的，访谈就到这里，谢谢你的回答。", null);
+        }
+
+        function startInterview() {
+          state.qa = [];
+          state.idx = 0;
+          state.started = true;
+          state.finished = false;
+          nodes.messages.replaceChildren();
+          nodes.answerInput.value = "";
+          nodes.startBtn.textContent = "重新开始";
+          nodes.recordBtn.hidden = true;
+          appendBubble("assistant", WELCOME);
+          setStatus("访谈开始，第一个问题马上就来。");
+          window.setTimeout(showQuestion, 500);
+        }
+
+        // ---------- 事件 ----------
+        nodes.startBtn.addEventListener("click", startInterview);
+        nodes.auditionBtn.addEventListener("click", () => {
+          appendBubble("assistant", AUDITION);
+          setStatus("试听中……");
+          speak(AUDITION, () => setStatus("试听结束。若没声音，请检查音量与浏览器发声权限；打字回答始终可用。"));
+        });
+        nodes.stopBtn.addEventListener("click", () => {
+          state.speakSeq += 1;
+          stopSpeakingInternal();
+          setCaptionIdle("已停止朗读。轮到你回答：开口说，或打字发送。");
+          setStatus("已停止朗读。");
+        });
+        nodes.recordBtn.addEventListener("click", showRecord);
+        nodes.micBtn.addEventListener("click", () => {
+          if (state.listening) {
+            stopListening();
+            setCaptionIdle("录音已停止。说完的话留在气泡里，可发送，或继续打字。");
+            return;
+          }
+          startListening();
+        });
+        nodes.composer.addEventListener("submit", (event) => {
+          event.preventDefault();
+          submitTyped();
+        });
+        nodes.answerInput.addEventListener("input", () => {
+          if (state.fromRecognition) return;
+          if (state.listening) {
+            stopListening();
+            discardInterimBubble();
+            setCaptionIdle("已切换为打字输入，语音识别已停下，写好后点发送。");
+            setStatus("正在打字输入。");
+          }
+          nodes.answerInput.style.height = "auto";
+          nodes.answerInput.style.height = Math.min(nodes.answerInput.scrollHeight, 140) + "px";
+        });
+        nodes.answerInput.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            submitTyped();
+          }
+        });
+
+        function updatePlaceholder() {
+          nodes.answerInput.placeholder =
+            window.innerWidth <= 640
+              ? "打字回答，或点麦克风开口……"
+              : "打字回答助手的问题，或点麦克风开口……";
+        }
+        if ("speechSynthesis" in window) {
+          refreshVoices();
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        } else {
+          refreshVoices();
+        }
+        window.addEventListener("resize", updatePlaceholder);
+        updatePlaceholder();
+        updateMicBtn();
+        appendBubble("assistant", "你好，我是语音测试助手。点上方「开始访谈」，我会用女声在对话框里向你提问并实时显示字幕；你可以开口回答（同样实时成字幕）或直接打字。");
+      })();
+    </script>
+  </body>
+</html>

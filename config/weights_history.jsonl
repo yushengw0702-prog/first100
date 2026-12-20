@@ -1,0 +1,1 @@
+{"version":1,"updated_at":"2026-12-19","basis":"工作流默认权重：0.45 × 意愿分 + 0.35 × 真人分 + 0.20 × 新鲜度","weights":{"intent":0.45,"real":0.35,"freshness":0.20},"tiers":{"A":75,"B":60}}
