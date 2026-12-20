@@ -22,7 +22,22 @@ def enabled():
 
 def setup(db):
     db.execute("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE, salt TEXT, password TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS usage (day TEXT, user TEXT, calls INTEGER, PRIMARY KEY(day,user))")
     db.commit()
+
+
+def consume(db):
+    """Cap expensive task actions for each user and the shared API account."""
+    user = current_user.get()
+    if not user:
+        raise HTTPException(401, "请先登录")
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    with db:
+        personal = db.execute("SELECT calls FROM usage WHERE day=? AND user=?", (day, user)).fetchone()
+        total = db.execute("SELECT COALESCE(SUM(calls),0) FROM usage WHERE day=?", (day,)).fetchone()[0]
+        if (personal and personal[0] >= 10) or total >= 100:
+            raise HTTPException(429, "今日 Agent 额度已用完，请明天再试")
+        db.execute("INSERT INTO usage(day,user,calls) VALUES(?,?,1) ON CONFLICT(day,user) DO UPDATE SET calls=calls+1", (day, user))
 
 
 def secret():
